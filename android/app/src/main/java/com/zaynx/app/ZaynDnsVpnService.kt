@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -16,7 +17,12 @@ class ZaynDnsVpnService : VpnService() {
         return when (intent?.action) {
             ACTION_STOP -> {
                 stopVpn()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                } else {
+                    @Suppress("DEPRECATION")
+                    stopForeground(true)
+                }
                 stopSelf()
                 START_NOT_STICKY
             }
@@ -55,18 +61,34 @@ class ZaynDnsVpnService : VpnService() {
                 .build()
         }
 
-        startForeground(1042, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(1042, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(1042, notification)
+            }
+        } catch (_: Exception) {
+            stopSelf()
+        }
     }
 
     private fun startVpn() {
         if (vpnInterface != null) return
-        val builder = Builder()
-            .setSession("ZAYN X DNS")
-            .addAddress("10.66.0.2", 32)
-            .addDnsServer("1.1.1.1")
-            .addDnsServer("9.9.9.9")
-            .setMtu(1280)
-        vpnInterface = builder.establish()
+        if (prepare(this) != null) {
+            stopSelf()
+            return
+        }
+        try {
+            val builder = Builder()
+                .setSession("ZAYN X DNS")
+                .addAddress("10.66.0.2", 32)
+                .addDnsServer("1.1.1.1")
+                .addDnsServer("9.9.9.9")
+                .setMtu(1280)
+            vpnInterface = builder.establish()
+        } catch (_: Exception) {
+            vpnInterface = null
+        }
     }
 
     private fun stopVpn() {
