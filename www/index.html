@@ -8,6 +8,7 @@
     :root {
       --bg: #09090b;
       --card: #111116;
+      --panel: #18181f;
       --red: #ef4444;
       --text: #ffffff;
       --muted: #a1a1aa;
@@ -25,7 +26,7 @@
     }
     .box {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--card);
       border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 20px;
@@ -50,6 +51,27 @@
     }
     h1 { margin: 0 0 8px; font-size: 24px; }
     p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0d0d11;
+      color: #fff;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13px;
+    }
     .btn {
       width: 100%;
       padding: 13px 16px;
@@ -68,6 +90,7 @@
       margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
+      min-height: 18px;
     }
   </style>
 </head>
@@ -88,18 +111,31 @@
       <img id="menu-logo" src="./zayn_x_circle.png" alt="ZAYN X" />
     </div>
     <h1>ZAYN X MENU</h1>
-    <p>เข้าสู่หน้าเมนูเรียบร้อยแล้ว</p>
+    <p>ศูนย์รวมลิงก์และโน้ตตั้งค่าส่วนตัว (บันทึกในเครื่อง)</p>
+
+    <div class="panel">
+      <div class="panel-title">โน้ตตั้งค่า / ความไว (Sensitivity)</div>
+      <textarea id="notes-input" placeholder="จดค่าความไว DPI หรือทริคฝึกซ้อมของตัวเองไว้ที่นี่..."></textarea>
+      <button id="btn-save-notes" class="btn btn-ghost" type="button">บันทึกโน้ต</button>
+    </div>
+
+    <button id="btn-discord-menu" class="btn btn-discord" type="button">เข้า Discord เซิร์ฟเวอร์</button>
+    <button id="btn-copy-link" class="btn btn-confirm" type="button">คัดลอกลิงก์ Discord</button>
     <button id="btn-reset" class="btn btn-ghost" type="button">รีเซ็ตหน้า Gate</button>
+    <div id="menu-status" class="status"></div>
   </main>
 
   <script>
     const DISCORD_INVITE_URL = "https://discord.gg/pBn2tQ7Jp";
     const STORAGE_KEY = "zayn_x_verified_v1";
     const JOIN_AT_KEY = "zayn_x_joined_at";
+    const NOTES_KEY = "zayn_x_notes_v1";
 
     const gateEl = document.getElementById("gate");
     const menuEl = document.getElementById("menu");
     const statusEl = document.getElementById("gate-status");
+    const menuStatusEl = document.getElementById("menu-status");
+    const notesInput = document.getElementById("notes-input");
 
     function bindLogoFallback(imgId) {
       const img = document.getElementById(imgId);
@@ -116,6 +152,9 @@
       const ok = localStorage.getItem(STORAGE_KEY) === "1";
       gateEl.classList.toggle("hidden", ok);
       menuEl.classList.toggle("hidden", !ok);
+      if (ok) {
+        notesInput.value = localStorage.getItem(NOTES_KEY) || "";
+      }
     }
 
     function unlockMenuAuto() {
@@ -132,10 +171,29 @@
       return false;
     }
 
-    document.getElementById("btn-discord").addEventListener("click", () => {
+    function openDiscord() {
       localStorage.setItem(JOIN_AT_KEY, String(Date.now()));
       statusEl.textContent = "กำลังเปิด Discord... พอกลับมาแอปจะเปิดหน้าเมนูให้อัตโนมัติ";
       window.open(DISCORD_INVITE_URL, "_blank", "noopener,noreferrer");
+    }
+
+    document.getElementById("btn-save-notes").addEventListener("click", () => {
+      localStorage.setItem(NOTES_KEY, notesInput.value);
+      menuStatusEl.textContent = "บันทึกโน้ตในเครื่องเรียบร้อยแล้ว";
+    });
+
+    document.getElementById("btn-discord").addEventListener("click", openDiscord);
+    document.getElementById("btn-discord-menu").addEventListener("click", () => {
+      window.open(DISCORD_INVITE_URL, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("btn-copy-link").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(DISCORD_INVITE_URL);
+        menuStatusEl.textContent = "คัดลอกลิงก์ Discord แล้ว";
+      } catch {
+        menuStatusEl.textContent = DISCORD_INVITE_URL;
+      }
     });
 
     document.getElementById("btn-confirm").addEventListener("click", () => {
@@ -148,6 +206,7 @@
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(JOIN_AT_KEY);
       statusEl.textContent = "";
+      menuStatusEl.textContent = "";
       renderView();
     });
 
