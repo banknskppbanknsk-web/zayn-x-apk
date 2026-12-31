@@ -79,12 +79,28 @@ jobs:
             python3 scripts/make_icons.py
           fi
 
-      - name: Ensure gradlew executable
-        run: chmod +x android/gradlew
+      - name: Locate Gradle wrapper
+        id: gradle
+        run: |
+          echo "=== repo tree check ==="
+          ls -la
+          ls -la android 2>/dev/null || true
+          if [ -f "android/gradlew" ]; then
+            chmod +x android/gradlew
+            echo "dir=android" >> "$GITHUB_OUTPUT"
+            echo "cmd=./gradlew assembleDebug" >> "$GITHUB_OUTPUT"
+          elif [ -f "gradlew" ]; then
+            chmod +x gradlew
+            echo "dir=." >> "$GITHUB_OUTPUT"
+            echo "cmd=./gradlew assembleDebug" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=android" >> "$GITHUB_OUTPUT"
+            echo "cmd=gradle assembleDebug --no-daemon" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build Debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+        working-directory: ${{ steps.gradle.outputs.dir }}
+        run: ${{ steps.gradle.outputs.cmd }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
