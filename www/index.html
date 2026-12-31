@@ -43,7 +43,6 @@
     }
     .hidden { display: none; }
 
-    /* Gate */
     .gate-box { text-align: center; padding: 14px 6px; }
     .logo-wrap {
       width: 104px;
@@ -63,7 +62,6 @@
     h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.04em; }
     .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
-    /* HUD Header */
     .hud-top {
       display: flex;
       align-items: center;
@@ -89,7 +87,6 @@
       color: #ff6b81;
     }
 
-    /* Telemetry */
     .telemetry {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -130,7 +127,6 @@
     .ring-val { font-size: 15px; font-weight: 800; }
     .ring-sub { font-size: 9px; color: var(--muted); letter-spacing: 0.08em; }
 
-    /* Grid toggles */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -152,7 +148,6 @@
     .tile-v { font-size: 17px; font-weight: 800; margin-top: 6px; }
     .tile.on .tile-v { color: var(--ok); }
 
-    /* Slider & Aim Core */
     .card-box {
       background: var(--panel);
       border: 1px solid rgba(255,255,255,0.08);
@@ -245,7 +240,6 @@
   </style>
 </head>
 <body>
-  <!-- GATE -->
   <section id="gate" class="shell gate-box">
     <div class="logo-wrap">
       <img id="gate-logo" src="./zayn_x_circle.png" alt="ZAYN X" />
@@ -257,7 +251,6 @@
     <div id="gate-status" class="status"></div>
   </section>
 
-  <!-- HUD V3 MENU -->
   <main id="menu" class="shell hidden">
     <div class="hud-top">
       <div class="brand"><span class="diamond">◆</span> ZAYN X</div>
@@ -330,7 +323,7 @@
       wake: false,
       aim: false,
       drag: 1.4,
-      target: "FF", // "FF" | "FFMAX"
+      target: "FF",
       synced: false
     };
 
@@ -348,6 +341,15 @@
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
     }
 
+    function setNativeDnsVpn(enable) {
+      const bridge = window.ZaynBridge;
+      if (bridge && typeof bridge.setDnsVpn === "function") {
+        bridge.setDnsVpn(Boolean(enable));
+        return true;
+      }
+      return false;
+    }
+
     async function applyWakeLock(enabled) {
       if (!("wakeLock" in navigator)) return;
       try {
@@ -357,9 +359,7 @@
           await wakeLockSentinel.release();
           wakeLockSentinel = null;
         }
-      } catch {
-        // บาง WebView ไม่อนุญาต WakeLock
-      }
+      } catch {}
     }
 
     function renderHud() {
@@ -447,6 +447,7 @@
     });
 
     document.getElementById("btn-reset").addEventListener("click", async () => {
+      setNativeDnsVpn(false);
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(JOIN_AT_KEY);
       await applyWakeLock(false);
@@ -458,8 +459,11 @@
       const cfg = loadCfg();
       cfg.dns = !cfg.dns;
       saveCfg(cfg);
+      const sent = setNativeDnsVpn(cfg.dns);
       renderHud();
-      document.getElementById("menu-status").textContent = `DNS Routing: ${cfg.dns ? "ONLINE (บันทึกแล้ว)" : "OFFLINE"}`;
+      document.getElementById("menu-status").textContent = cfg.dns
+        ? (sent ? "DNS Routing: ONLINE (สั่งเปิด VPN แล้ว)" : "DNS Routing: ONLINE (โหมดเว็บ)")
+        : "DNS Routing: OFFLINE";
     });
 
     document.getElementById("btn-wake").addEventListener("click", async () => {
