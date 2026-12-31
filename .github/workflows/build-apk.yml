@@ -35,6 +35,22 @@ jobs:
       - name: Install Capacitor CLI
         run: npm install -g @capacitor/cli
 
+      - name: Ensure package.json exists
+        run: |
+          if [ ! -f "package.json" ]; then
+            cat <<'EOF' > package.json
+          {
+            "name": "zayn-x-apk",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/android": "^6.0.0"
+            }
+          }
+          EOF
+          fi
+
       - name: Init Capacitor
         run: |
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
@@ -50,13 +66,21 @@ jobs:
           fi
 
       - name: Sync web assets
-        run: npx cap sync android
+        run: |
+          npx cap copy android || true
+          if [ -d "www" ]; then
+            mkdir -p android/app/src/main/assets/public
+            cp -r www/. android/app/src/main/assets/public/
+          fi
 
       - name: Generate circular Android launcher icons
         run: |
           if [ -f "scripts/make_icons.py" ]; then
             python3 scripts/make_icons.py
           fi
+
+      - name: Ensure gradlew executable
+        run: chmod +x android/gradlew
 
       - name: Build Debug APK
         working-directory: android
