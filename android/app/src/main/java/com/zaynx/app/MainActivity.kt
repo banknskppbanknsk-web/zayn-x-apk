@@ -11,21 +11,38 @@ import com.getcapacitor.BridgeActivity
 class MainActivity : BridgeActivity() {
 
     private var pendingEnableVpn = false
+    private var bridgeAttached = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        bridge?.webView?.settings?.javaScriptEnabled = true
-        bridge?.webView?.addJavascriptInterface(ZaynBridge(), "ZaynBridge")
+        attachBridgeSafe()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        attachBridgeSafe()
+    }
+
+    private fun attachBridgeSafe() {
+        if (bridgeAttached) return
+        val wv = bridge?.webView ?: return
+        wv.settings.javaScriptEnabled = true
+        wv.addJavascriptInterface(ZaynBridge(), "ZaynBridge")
+        bridgeAttached = true
     }
 
     private fun applyVpnState(enable: Boolean) {
         val intent = Intent(this, ZaynDnsVpnService::class.java).apply {
             action = if (enable) ZaynDnsVpnService.ACTION_START else ZaynDnsVpnService.ACTION_STOP
         }
-        if (enable) {
-            ContextCompat.startForegroundService(this, intent)
-        } else {
-            startService(intent)
+        try {
+            if (enable) {
+                ContextCompat.startForegroundService(this, intent)
+            } else {
+                startService(intent)
+            }
+        } catch (_: Exception) {
+            // กันแอปเด้งถ้า service ยังไม่พร้อมหรือถูกระบบบล็อก
         }
     }
 
@@ -51,7 +68,11 @@ class MainActivity : BridgeActivity() {
                 val prepareIntent = VpnService.prepare(this@MainActivity)
                 if (prepareIntent != null) {
                     pendingEnableVpn = true
-                    startActivityForResult(prepareIntent, REQ_VPN)
+                    try {
+                        startActivityForResult(prepareIntent, REQ_VPN)
+                    } catch (_: Exception) {
+                        pendingEnableVpn = false
+                    }
                 } else {
                     applyVpnState(true)
                 }
