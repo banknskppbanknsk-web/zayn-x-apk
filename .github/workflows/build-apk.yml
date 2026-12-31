@@ -77,7 +77,12 @@ jobs:
       - name: Generate circular Android launcher icons
         run: |
           if [ -f "scripts/make_icons.py" ]; then
+            mkdir -p android/app/src/main
+            rm -rf android/app/src/main/res
+            cp -r cap-android/android/app/src/main/res android/app/src/main/res
             python3 scripts/make_icons.py
+            rm -rf cap-android/android/app/src/main/res
+            cp -r android/app/src/main/res cap-android/android/app/src/main/res
           fi
 
       - name: Build Debug APK
