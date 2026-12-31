@@ -23,6 +23,14 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: pip install pillow
+
       - name: Install Capacitor CLI
         run: npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android
 
@@ -36,24 +44,7 @@ jobs:
         run: npx cap sync android
 
       - name: Generate circular Android launcher icons
-        run: |
-          if [ -f "www/zayn_x.png" ]; then
-            python3 - <<'EOF'
-            import glob
-            from PIL import Image, ImageDraw
-
-            src = Image.open("www/zayn_x.png").convert("RGBA")
-            for folder in glob.glob("android/app/src/main/res/mipmap-*"):
-                size = 192
-                img = src.resize((size, size), Image.Resampling.LANCZOS)
-                mask = Image.new("L", (size, size), 0)
-                ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
-                out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-                out.paste(img, (0, 0), mask)
-                out.save(f"{folder}/ic_launcher.png")
-                out.save(f"{folder}/ic_launcher_round.png")
-            EOF
-          fi
+        run: python3 -c 'import glob, os; from PIL import Image, ImageDraw; src_path = "www/zayn_x.png"; src = Image.open(src_path).convert("RGBA") if os.path.exists(src_path) else None; [ (lambda f: (lambda img, mask: (lambda out: (out.paste(img, (0, 0), mask), out.save(os.path.join(f, "ic_launcher.png")), out.save(os.path.join(f, "ic_launcher_round.png"))))(Image.new("RGBA", (192, 192), (0, 0, 0, 0))))(src.resize((192, 192), Image.Resampling.LANCZOS), (lambda m: (ImageDraw.Draw(m).ellipse((0, 0, 192, 192), fill=255), m))(Image.new("L", (192, 192), 0))))(f) for f in glob.glob("android/app/src/main/res/mipmap-*") ] if src else None'
 
       - name: Build Debug APK
         working-directory: android
