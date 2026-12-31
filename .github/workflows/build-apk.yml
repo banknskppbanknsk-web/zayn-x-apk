@@ -44,7 +44,7 @@ jobs:
         run: npx cap sync android
 
       - name: Generate circular Android launcher icons
-        run: python3 -c 'import glob, os; from PIL import Image, ImageDraw; src_path = "www/zayn_x.png"; src = Image.open(src_path).convert("RGBA") if os.path.exists(src_path) else None; [ (lambda f: (lambda img, mask: (lambda out: (out.paste(img, (0, 0), mask), out.save(os.path.join(f, "ic_launcher.png")), out.save(os.path.join(f, "ic_launcher_round.png"))))(Image.new("RGBA", (192, 192), (0, 0, 0, 0))))(src.resize((192, 192), Image.Resampling.LANCZOS), (lambda m: (ImageDraw.Draw(m).ellipse((0, 0, 192, 192), fill=255), m))(Image.new("L", (192, 192), 0))))(f) for f in glob.glob("android/app/src/main/res/mipmap-*") ] if src else None'
+        run: python3 scripts/make_icons.py
 
       - name: Build Debug APK
         working-directory: android
