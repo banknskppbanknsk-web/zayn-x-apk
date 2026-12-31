@@ -28,7 +28,6 @@ def find_source_image() -> Path:
         if p.exists():
             return p
 
-    # เผื่อชื่อไฟล์ต่างจาก zayn_x.* หรือพิมพ์ใหญ่-เล็กไม่ตรง
     if WWW_DIR.exists():
         files = [
             p for p in WWW_DIR.rglob("*")
@@ -42,6 +41,11 @@ def find_source_image() -> Path:
 
     existing = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTS]
     raise FileNotFoundError(f"ไม่พบไฟล์โลโก้ต้นฉบับใน www/ (รูปที่พบใน repo: {existing})")
+
+
+def make_full_icon(src_path: Path, size: int) -> Image.Image:
+    img = Image.open(src_path).convert("RGBA")
+    return ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
 
 
 def make_circle_image(src_path: Path, size: int, scale: int = 4) -> Image.Image:
@@ -58,24 +62,6 @@ def make_circle_image(src_path: Path, size: int, scale: int = 4) -> Image.Image:
     return circle.resize((size, size), Image.Resampling.LANCZOS)
 
 
-def make_foreground_image(circle_img: Image.Image, size: int) -> Image.Image:
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    fg_size = max(1, int(size * 0.72))
-    fg_circle = circle_img.resize((fg_size, fg_size), Image.Resampling.LANCZOS)
-    offset = (size - fg_size) // 2
-    canvas.paste(fg_circle, (offset, offset), fg_circle)
-    return canvas
-
-
-def remove_conflicting_adaptive_xml() -> None:
-    for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
-        for folder in RES_DIR.glob("mipmap-anydpi*"):
-            xml_path = folder / xml_name
-            if xml_path.exists():
-                xml_path.unlink()
-                print(f"Removed conflicting adaptive icon XML: {xml_path}")
-
-
 def main() -> None:
     src_path = find_source_image()
     print(f"Using source logo: {src_path}")
@@ -83,19 +69,15 @@ def main() -> None:
     if not RES_DIR.exists():
         raise FileNotFoundError(f"ไม่พบโฟลเดอร์ Android res: {RES_DIR}")
 
-    remove_conflicting_adaptive_xml()
-
     for folder_name, size in MIPMAP_SIZES.items():
         folder = RES_DIR / folder_name
         folder.mkdir(parents=True, exist_ok=True)
 
-        circle_img = make_circle_image(src_path, size)
-        fg_img = make_foreground_image(circle_img, size)
-
-        circle_img.save(folder / "ic_launcher.png", format="PNG")
-        circle_img.save(folder / "ic_launcher_round.png", format="PNG")
-        fg_img.save(folder / "ic_launcher_foreground.png", format="PNG")
-        print(f"Generated icons in {folder} ({size}x{size})")
+        full_img = make_full_icon(src_path, size)
+        full_img.save(folder / "ic_launcher.png", format="PNG")
+        full_img.save(folder / "ic_launcher_round.png", format="PNG")
+        full_img.save(folder / "ic_launcher_foreground.png", format="PNG")
+        print(f"Generated full launcher icons in {folder} ({size}x{size})")
 
     ASSETS_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     circle_web = make_circle_image(src_path, 512)
