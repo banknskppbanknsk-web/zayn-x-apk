@@ -77,7 +77,7 @@
       <img id="gate-logo" src="./zayn_x_circle.png" alt="ZAYN X" />
     </div>
     <h1>ZAYN X</h1>
-    <p>เข้า Discord เพื่อยืนยันตัวตนก่อน แล้วกดปุ่มยืนยันเพื่อเปิดหน้าเมนู</p>
+    <p>กดเข้าร่วม Discord เพื่อยืนยันตัวตน พอกลับมาที่แอประบบจะเปิดหน้าเมนูให้อัตโนมัติ</p>
     <button id="btn-discord" class="btn btn-discord" type="button">ไปที่ Discord เพื่อยืนยัน</button>
     <button id="btn-confirm" class="btn btn-confirm" type="button">ยืนยันแล้ว / เข้าใช้งาน</button>
     <div id="gate-status" class="status"></div>
@@ -95,6 +95,7 @@
   <script>
     const DISCORD_INVITE_URL = "https://discord.com/app"; // เปลี่ยนเป็นลิงก์เชิญเซิร์ฟเวอร์จริงได้
     const STORAGE_KEY = "zayn_x_verified_v1";
+    const JOIN_AT_KEY = "zayn_x_joined_at";
 
     const gateEl = document.getElementById("gate");
     const menuEl = document.getElementById("menu");
@@ -117,29 +118,49 @@
       menuEl.classList.toggle("hidden", !ok);
     }
 
+    function unlockMenuAuto() {
+      const joinedAt = Number(localStorage.getItem(JOIN_AT_KEY) || "0");
+      if (!joinedAt) return false;
+      const elapsed = Date.now() - joinedAt;
+      if (elapsed >= 1500) {
+        localStorage.setItem(STORAGE_KEY, "1");
+        localStorage.removeItem(JOIN_AT_KEY);
+        statusEl.textContent = "ยืนยันการกลับมาจาก Discord แล้ว กำลังเปิดหน้าเมนู...";
+        renderView();
+        return true;
+      }
+      return false;
+    }
+
     document.getElementById("btn-discord").addEventListener("click", () => {
-      localStorage.setItem("zayn_x_opened_discord", "1");
-      statusEl.textContent = "กำลังเปิด Discord... พอกลับมาให้กดปุ่มยืนยัน";
+      localStorage.setItem(JOIN_AT_KEY, String(Date.now()));
+      statusEl.textContent = "กำลังเปิด Discord... พอกลับมาแอปจะเปิดหน้าเมนูให้อัตโนมัติ";
       window.open(DISCORD_INVITE_URL, "_blank", "noopener,noreferrer");
     });
 
     document.getElementById("btn-confirm").addEventListener("click", () => {
       localStorage.setItem(STORAGE_KEY, "1");
+      localStorage.removeItem(JOIN_AT_KEY);
       renderView();
     });
 
     document.getElementById("btn-reset").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(JOIN_AT_KEY);
       statusEl.textContent = "";
       renderView();
     });
 
-    window.addEventListener("pageshow", renderView);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && localStorage.getItem("zayn_x_opened_discord") === "1") {
-        statusEl.textContent = "กลับมาที่แอปแล้ว กด 'ยืนยันแล้ว / เข้าใช้งาน' เพื่อเข้าเมนู";
+    function handleReturnToApp() {
+      if (document.hidden) return;
+      if (!unlockMenuAuto()) {
+        renderView();
       }
-    });
+    }
+
+    window.addEventListener("pageshow", handleReturnToApp);
+    window.addEventListener("focus", handleReturnToApp);
+    document.addEventListener("visibilitychange", handleReturnToApp);
 
     bindLogoFallback("gate-logo");
     bindLogoFallback("menu-logo");
