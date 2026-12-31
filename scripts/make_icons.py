@@ -15,6 +15,7 @@ MIPMAP_SIZES = {
 }
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+ICON_BG = (9, 9, 11, 255)  # #09090b เข้ากับธีม ZAYN X
 
 
 def find_source_image() -> Path:
@@ -43,9 +44,16 @@ def find_source_image() -> Path:
     raise FileNotFoundError(f"ไม่พบไฟล์โลโก้ต้นฉบับใน www/ (รูปที่พบใน repo: {existing})")
 
 
-def make_full_icon(src_path: Path, size: int) -> Image.Image:
+def make_padded_icon(src_path: Path, size: int, scale_ratio: float = 0.78) -> Image.Image:
+    canvas = Image.new("RGBA", (size, size), ICON_BG)
     img = Image.open(src_path).convert("RGBA")
-    return ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+
+    inner_size = max(1, int(size * scale_ratio))
+    fitted = ImageOps.contain(img, (inner_size, inner_size), method=Image.Resampling.LANCZOS)
+
+    offset = ((size - fitted.width) // 2, (size - fitted.height) // 2)
+    canvas.paste(fitted, offset, fitted)
+    return canvas
 
 
 def make_circle_image(src_path: Path, size: int, scale: int = 4) -> Image.Image:
@@ -73,11 +81,11 @@ def main() -> None:
         folder = RES_DIR / folder_name
         folder.mkdir(parents=True, exist_ok=True)
 
-        full_img = make_full_icon(src_path, size)
-        full_img.save(folder / "ic_launcher.png", format="PNG")
-        full_img.save(folder / "ic_launcher_round.png", format="PNG")
-        full_img.save(folder / "ic_launcher_foreground.png", format="PNG")
-        print(f"Generated full launcher icons in {folder} ({size}x{size})")
+        icon_img = make_padded_icon(src_path, size, scale_ratio=0.78)
+        icon_img.save(folder / "ic_launcher.png", format="PNG")
+        icon_img.save(folder / "ic_launcher_round.png", format="PNG")
+        icon_img.save(folder / "ic_launcher_foreground.png", format="PNG")
+        print(f"Generated padded launcher icons in {folder} ({size}x{size})")
 
     ASSETS_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     circle_web = make_circle_image(src_path, 512)
