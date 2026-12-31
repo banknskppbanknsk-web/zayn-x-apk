@@ -2,12 +2,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_CANDIDATES = [
-    ROOT / "www" / "zayn_x.png",
-    ROOT / "www" / "zayn_x.jpg",
-    ROOT / "www" / "zayn_x.jpeg",
-    ROOT / "www" / "zayn_x.webp",
-]
+WWW_DIR = ROOT / "www"
 RES_DIR = ROOT / "android" / "app" / "src" / "main" / "res"
 ASSETS_PUBLIC_DIR = ROOT / "android" / "app" / "src" / "main" / "assets" / "public"
 
@@ -19,12 +14,34 @@ MIPMAP_SIZES = {
     "mipmap-xxxhdpi": 192,
 }
 
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+
 
 def find_source_image() -> Path:
-    for p in SRC_CANDIDATES:
+    candidates = [
+        WWW_DIR / "zayn_x.png",
+        WWW_DIR / "zayn_x.jpg",
+        WWW_DIR / "zayn_x.jpeg",
+        WWW_DIR / "zayn_x.webp",
+    ]
+    for p in candidates:
         if p.exists():
             return p
-    raise FileNotFoundError(f"ไม่พบไฟล์โลโก้ต้นฉบับใน www/: {SRC_CANDIDATES}")
+
+    # เผื่อชื่อไฟล์ต่างจาก zayn_x.* หรือพิมพ์ใหญ่-เล็กไม่ตรง
+    if WWW_DIR.exists():
+        files = [
+            p for p in WWW_DIR.rglob("*")
+            if p.is_file()
+            and p.suffix.lower() in IMAGE_EXTS
+            and "circle" not in p.stem.lower()
+        ]
+        files.sort(key=lambda p: (0 if "zayn" in p.stem.lower() else 1, p.name.lower()))
+        if files:
+            return files[0]
+
+    existing = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTS]
+    raise FileNotFoundError(f"ไม่พบไฟล์โลโก้ต้นฉบับใน www/ (รูปที่พบใน repo: {existing})")
 
 
 def make_circle_image(src_path: Path, size: int, scale: int = 4) -> Image.Image:
@@ -42,7 +59,6 @@ def make_circle_image(src_path: Path, size: int, scale: int = 4) -> Image.Image:
 
 
 def make_foreground_image(circle_img: Image.Image, size: int) -> Image.Image:
-    # Adaptive icon safe zone: วางวงกลมให้อยู่กึ่งกลางโดยไม่โดนขอบตัด
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     fg_size = max(1, int(size * 0.72))
     fg_circle = circle_img.resize((fg_size, fg_size), Image.Resampling.LANCZOS)
@@ -52,7 +68,6 @@ def make_foreground_image(circle_img: Image.Image, size: int) -> Image.Image:
 
 
 def remove_conflicting_adaptive_xml() -> None:
-    # ลบ XML ที่บังคับให้ Android ใช้ background/foreground แบบเก่าถ้ามี
     for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
         for folder in RES_DIR.glob("mipmap-anydpi*"):
             xml_path = folder / xml_name
@@ -82,12 +97,11 @@ def main() -> None:
         fg_img.save(folder / "ic_launcher_foreground.png", format="PNG")
         print(f"Generated icons in {folder} ({size}x{size})")
 
-    # เผื่อเรียกโลโก้กลมจากฝั่งเว็บ/assets โดยตรง
     ASSETS_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     circle_web = make_circle_image(src_path, 512)
     circle_web.save(ASSETS_PUBLIC_DIR / "zayn_x_circle.png", format="PNG")
 
-    www_circle = ROOT / "www" / "zayn_x_circle.png"
+    www_circle = WWW_DIR / "zayn_x_circle.png"
     circle_web.save(www_circle, format="PNG")
     print(f"Saved circular web logo: {www_circle}")
 
