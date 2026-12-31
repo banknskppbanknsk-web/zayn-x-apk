@@ -57,21 +57,22 @@ jobs:
             npx cap init "ZAYN X" "com.zaynx.app" --web-dir www
           fi
 
-      - name: Add Android platform
+      - name: Bootstrap Android Gradle project
         run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          else
-            echo "android platform already exists, skipping cap add"
+          rm -rf cap-android
+          mkdir -p cap-android
+          cp -r package.json cap-android/
+          if [ -d "www" ]; then cp -r www cap-android/; fi
+          if [ -f "capacitor.config.json" ]; then cp capacitor.config.json cap-android/; fi
+          if [ -f "capacitor.config.ts" ]; then cp capacitor.config.ts cap-android/; fi
+          cd cap-android
+          npm install --no-audit --no-fund
+          npx cap add android
+          if [ -d "../android/app/src/main" ]; then
+            rm -rf android/app/src/main
+            cp -r ../android/app/src/main android/app/src/main
           fi
-
-      - name: Sync web assets
-        run: |
-          npx cap copy android || true
-          if [ -d "www" ]; then
-            mkdir -p android/app/src/main/assets/public
-            cp -r www/. android/app/src/main/assets/public/
-          fi
+          npx cap copy android
 
       - name: Generate circular Android launcher icons
         run: |
@@ -79,31 +80,14 @@ jobs:
             python3 scripts/make_icons.py
           fi
 
-      - name: Locate Gradle wrapper
-        id: gradle
-        run: |
-          echo "=== repo tree check ==="
-          ls -la
-          ls -la android 2>/dev/null || true
-          if [ -f "android/gradlew" ]; then
-            chmod +x android/gradlew
-            echo "dir=android" >> "$GITHUB_OUTPUT"
-            echo "cmd=./gradlew assembleDebug" >> "$GITHUB_OUTPUT"
-          elif [ -f "gradlew" ]; then
-            chmod +x gradlew
-            echo "dir=." >> "$GITHUB_OUTPUT"
-            echo "cmd=./gradlew assembleDebug" >> "$GITHUB_OUTPUT"
-          else
-            echo "dir=android" >> "$GITHUB_OUTPUT"
-            echo "cmd=gradle assembleDebug --no-daemon" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Build Debug APK
-        working-directory: ${{ steps.gradle.outputs.dir }}
-        run: ${{ steps.gradle.outputs.cmd }}
+        working-directory: cap-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: zayn-x-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: cap-android/android/app/build/outputs/apk/debug/app-debug.apk
