@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -27,14 +26,16 @@ class ZaynDnsVpnService : VpnService() {
                 START_NOT_STICKY
             }
             else -> {
-                startForegroundSafe()
+                if (!startForegroundSafe()) {
+                    return START_NOT_STICKY
+                }
                 startVpn()
                 START_STICKY
             }
         }
     }
 
-    private fun startForegroundSafe() {
+    private fun startForegroundSafe(): Boolean {
         val channelId = "zayn_x_vpn_channel"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
@@ -61,14 +62,12 @@ class ZaynDnsVpnService : VpnService() {
                 .build()
         }
 
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(1042, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-            } else {
-                startForeground(1042, notification)
-            }
+        return try {
+            startForeground(1042, notification)
+            true
         } catch (_: Exception) {
             stopSelf()
+            false
         }
     }
 
