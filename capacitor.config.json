@@ -1,0 +1,8 @@
+{
+  "appId": "com.zaynx.app",
+  "appName": "ZAYN X",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
