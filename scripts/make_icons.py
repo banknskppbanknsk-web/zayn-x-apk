@@ -1,10 +1,13 @@
+import os
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-WWW_DIR = ROOT / "www"
-RES_DIR = ROOT / "android" / "app" / "src" / "main" / "res"
-ASSETS_PUBLIC_DIR = ROOT / "android" / "app" / "src" / "main" / "assets" / "public"
+WWW_DIR = Path(os.environ.get("ZAYN_WWW_DIR", ROOT / "www"))
+RES_DIR = Path(os.environ.get("ZAYN_RES_DIR", ROOT / "android" / "app" / "src" / "main" / "res"))
+ASSETS_PUBLIC_DIR = Path(
+    os.environ.get("ZAYN_ASSETS_DIR", ROOT / "android" / "app" / "src" / "main" / "assets" / "public")
+)
 
 MIPMAP_SIZES = {
     "mipmap-mdpi": 48,
@@ -41,7 +44,7 @@ def find_source_image() -> Path:
             return files[0]
 
     existing = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTS]
-    raise FileNotFoundError(f"ไม่พบไฟล์โลโก้ต้นฉบับใน www/ (รูปที่พบใน repo: {existing})")
+    raise FileNotFoundError(f"ไม่พบไฟล์โลโก้ต้นฉบับใน {WWW_DIR} (รูปที่พบใน repo: {existing})")
 
 
 def make_padded_icon(src_path: Path, size: int, scale_ratio: float = 0.78) -> Image.Image:
@@ -87,13 +90,17 @@ def main() -> None:
         icon_img.save(folder / "ic_launcher_foreground.png", format="PNG")
         print(f"Generated padded launcher icons in {folder} ({size}x{size})")
 
-    ASSETS_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     circle_web = make_circle_image(src_path, 512)
-    circle_web.save(ASSETS_PUBLIC_DIR / "zayn_x_circle.png", format="PNG")
 
+    WWW_DIR.mkdir(parents=True, exist_ok=True)
     www_circle = WWW_DIR / "zayn_x_circle.png"
     circle_web.save(www_circle, format="PNG")
     print(f"Saved circular web logo: {www_circle}")
+
+    ASSETS_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    assets_circle = ASSETS_PUBLIC_DIR / "zayn_x_circle.png"
+    circle_web.save(assets_circle, format="PNG")
+    print(f"Saved assets web logo: {assets_circle}")
 
 
 if __name__ == "__main__":
