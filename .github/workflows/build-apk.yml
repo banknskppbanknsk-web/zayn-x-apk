@@ -89,6 +89,9 @@ jobs:
             mkdir -p _icon_work/android/app/src/main
             cp -r cap-android/android/app/src/main/res _icon_work/android/app/src/main/res
             python3 scripts/make_icons.py || true
+            if [ -d "_icon_work/android/app/src/main/res" ]; then
+              cp -r _icon_work/android/app/src/main/res/* cap-android/android/app/src/main/res/ || true
+            fi
             if [ -d "android/app/src/main/res" ]; then
               cp -r android/app/src/main/res/* cap-android/android/app/src/main/res/ || true
             fi
