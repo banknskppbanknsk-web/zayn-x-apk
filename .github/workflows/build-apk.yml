@@ -51,39 +51,52 @@ jobs:
           EOF
           fi
 
-      - name: Init Capacitor
+      - name: Ensure capacitor.config.json exists
         run: |
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "ZAYN X" "com.zaynx.app" --web-dir www
+            cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.zaynx.app",
+            "appName": "ZAYN X",
+            "webDir": "www"
+          }
+          EOF
           fi
 
       - name: Bootstrap Android Gradle project
         run: |
           rm -rf cap-android
           mkdir -p cap-android
-          cp -r package.json cap-android/
+          cp package.json cap-android/
+          cp capacitor.config.json cap-android/
           if [ -d "www" ]; then cp -r www cap-android/; fi
-          if [ -f "capacitor.config.json" ]; then cp capacitor.config.json cap-android/; fi
-          if [ -f "capacitor.config.ts" ]; then cp capacitor.config.ts cap-android/; fi
           cd cap-android
           npm install --no-audit --no-fund
           npx cap add android
-          if [ -d "../android/app/src/main" ]; then
-            rm -rf android/app/src/main
-            cp -r ../android/app/src/main android/app/src/main
+
+          if [ -d "../android/app/src/main/java" ]; then
+            rm -rf android/app/src/main/java
+            cp -r ../android/app/src/main/java android/app/src/main/java
           fi
-          npx cap copy android
+          if [ -f "../android/app/src/main/AndroidManifest.xml" ]; then
+            cp ../android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
 
       - name: Generate circular Android launcher icons
         run: |
           if [ -f "scripts/make_icons.py" ]; then
-            mkdir -p android/app/src/main
-            rm -rf android/app/src/main/res
-            cp -r cap-android/android/app/src/main/res android/app/src/main/res
-            python3 scripts/make_icons.py
-            rm -rf cap-android/android/app/src/main/res
-            cp -r android/app/src/main/res cap-android/android/app/src/main/res
+            rm -rf _icon_work/android/app/src/main
+            mkdir -p _icon_work/android/app/src/main
+            cp -r cap-android/android/app/src/main/res _icon_work/android/app/src/main/res
+            python3 scripts/make_icons.py || true
+            if [ -d "android/app/src/main/res" ]; then
+              cp -r android/app/src/main/res/* cap-android/android/app/src/main/res/ || true
+            fi
           fi
+
+      - name: Sync web assets last
+        working-directory: cap-android
+        run: npx cap copy android
 
       - name: Build Debug APK
         working-directory: cap-android/android
