@@ -11,7 +11,7 @@ import com.getcapacitor.BridgeActivity
 class MainActivity : BridgeActivity() {
 
     private var pendingEnableVpn = false
-    private var bridgeAttached = false
+    private var attachedWebViewHash: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,12 +23,19 @@ class MainActivity : BridgeActivity() {
         attachBridgeSafe()
     }
 
+    override fun onResume() {
+        super.onResume()
+        attachBridgeSafe()
+    }
+
     private fun attachBridgeSafe() {
-        if (bridgeAttached) return
         val webView = bridge?.webView ?: return
+        val currentHash = System.identityHashCode(webView)
+        if (attachedWebViewHash == currentHash) return
+
         webView.settings.javaScriptEnabled = true
         webView.addJavascriptInterface(ZaynBridge(), "ZaynBridge")
-        bridgeAttached = true
+        attachedWebViewHash = currentHash
     }
 
     private fun applyVpnState(enable: Boolean) {
