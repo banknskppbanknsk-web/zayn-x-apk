@@ -78,9 +78,9 @@ jobs:
             rm -rf android/app/src/main/java
             cp -r ../android/app/src/main/java android/app/src/main/java
           fi
-          if [ -f "../android/app/src/main/AndroidManifest.xml" ]; then
-            cp ../android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          fi
+          # if [ -f "../android/app/src/main/AndroidManifest.xml" ]; then
+          #   cp ../android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          # fi
 
       - name: Generate circular Android launcher icons
         run: |
