@@ -71,6 +71,8 @@
     .btn-discord { background: #5865f2; color: #fff; margin-top: 12px; }
     .btn-unlock { background: var(--accent); color: #fff; margin-top: 10px; }
     .btn-unlock:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-vpn { background: #16a34a; color: #fff; margin-top: 12px; }
+    .btn-vpn.on { background: #dc2626; }
     .btn-ghost {
       background: transparent;
       color: var(--muted);
@@ -122,7 +124,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- หน้าล็อก: ต้องกดลิงก์ Discord ก่อน -->
     <section id="gateView" class="card">
       <div class="hero">
         <div class="ring">
@@ -145,20 +146,21 @@
       </div>
     </section>
 
-    <!-- หน้าหลัก: ปรับค่าได้จริง + บันทึกลงเครื่อง -->
     <section id="panelView" class="card hidden">
       <div class="hero">
         <div class="ring">
           <img src="./icon.png" alt="ZAYN X" onerror="this.style.display='none';" />
         </div>
         <h1>ZAYN X</h1>
-        <p class="sub">โหมดปรับค่าพร้อมใช้งาน (บันทึกลงเครื่องอัตโนมัติ)</p>
+        <p class="sub">โหมดปรับค่า + VPN พร้อมใช้งาน</p>
       </div>
 
       <div class="status">
-        <span>สถานะ: ปลดล็อกแล้ว</span>
+        <span id="vpnState">VPN: ปิดอยู่</span>
         <span id="saveState">บันทึกแล้ว</span>
       </div>
+
+      <button id="vpnBtn" class="btn btn-vpn" type="button">เปิด VPN</button>
 
       <div class="row">
         <div class="row-top">
@@ -196,6 +198,8 @@
     const panelView = document.getElementById("panelView");
     const discordLink = document.getElementById("discordLink");
     const verifyBtn = document.getElementById("verifyBtn");
+    const vpnBtn = document.getElementById("vpnBtn");
+    const vpnState = document.getElementById("vpnState");
     const saveState = document.getElementById("saveState");
     const profileBox = document.getElementById("profileBox");
 
@@ -204,6 +208,37 @@
       sens: { input: document.getElementById("sensRange"), label: document.getElementById("sensVal"), def: 1.25 },
       smooth: { input: document.getElementById("smoothRange"), label: document.getElementById("smoothVal"), def: 4 },
     };
+
+    function applyVpnUi(state) {
+      const isOn = state === "connected";
+      vpnBtn.classList.toggle("on", isOn);
+      if (state === "connected") {
+        vpnState.textContent = "VPN: เชื่อมต่อแล้ว";
+        vpnBtn.textContent = "ปิด VPN";
+      } else if (state === "denied") {
+        vpnState.textContent = "VPN: ถูกปฏิเสธสิทธิ์";
+        vpnBtn.textContent = "เปิด VPN";
+      } else {
+        vpnState.textContent = "VPN: ปิดอยู่";
+        vpnBtn.textContent = "เปิด VPN";
+      }
+    }
+
+    window.onZaynVpnState = applyVpnUi;
+
+    function syncNativeVpnStatus() {
+      if (window.ZaynVpn && typeof window.ZaynVpn.getStatus === "function") {
+        applyVpnUi(window.ZaynVpn.getStatus());
+      }
+    }
+
+    vpnBtn.addEventListener("click", () => {
+      if (window.ZaynVpn && typeof window.ZaynVpn.toggleVpn === "function") {
+        window.ZaynVpn.toggleVpn();
+      } else {
+        vpnState.textContent = "VPN: ไม่พบ Native Bridge";
+      }
+    });
 
     function loadProfile() {
       try {
@@ -252,6 +287,7 @@
         smooth: saved.smooth ?? controls.smooth.def,
       });
       saveProfile({ unlocked: true });
+      syncNativeVpnStatus();
     }
 
     let countdownTimer = null;
