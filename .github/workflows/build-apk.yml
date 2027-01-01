@@ -61,24 +61,7 @@ jobs:
           if [ -f "android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt" ]; then
             cp android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt "$PKG_DIR/ZaynVpnService.kt"
           fi
-
-          MANIFEST="cap-android/android/app/src/main/AndroidManifest.xml"
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("cap-android/android/app/src/main/AndroidManifest.xml")
-          text = p.read_text(encoding="utf-8")
-          service_block = """        <service
-            android:name=".ZaynVpnService"
-            android:permission="android.permission.BIND_VPN_SERVICE"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-        </service>"""
-          if "ZaynVpnService" not in text:
-              text = text.replace("</application>", service_block + "\n    </application>", 1)
-              p.write_text(text, encoding="utf-8")
-          PY
+          python3 -c 'from pathlib import Path; p=Path("cap-android/android/app/src/main/AndroidManifest.xml"); t=p.read_text(encoding="utf-8"); b="\n        <service android:name=\".ZaynVpnService\" android:permission=\"android.permission.BIND_VPN_SERVICE\" android:exported=\"false\"><intent-filter><action android:name=\"android.net.VpnService\" /></intent-filter></service>\n"; p.write_text(t.replace("</application>", b+"    </application>", 1), encoding="utf-8") if "ZaynVpnService" not in t else None'
 
       - name: Apply launcher icons if script exists
         run: |
