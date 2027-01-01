@@ -130,7 +130,7 @@
           <img src="./icon.png" alt="ZAYN X" onerror="this.style.display='none';" />
         </div>
         <h1>ZAYN X</h1>
-        <p class="sub">กดเข้า Discord เพื่อปลดล็อกแผงตั้งค่า</p>
+        <p class="sub">กดเข้า Discord ก่อนถึงจะปลดล็อกใช้งานได้</p>
       </div>
 
       <a id="discordLink" class="btn btn-discord" href="https://discord.gg/pBn2tQ7Jp" target="_blank" rel="noopener noreferrer">
@@ -138,11 +138,11 @@
       </a>
 
       <button id="verifyBtn" class="btn btn-unlock" type="button" disabled>
-        ยืนยันว่ากดเข้าแล้ว (รอ 5s)
+        เข้าใช้งานแผง ZAYN X
       </button>
 
       <div class="note">
-        แตะ "เปิดลิงก์ Discord" ก่อน ระบบจะนับถอยหลังให้ปลดล็อกเข้าหน้าปรับค่าอัตโนมัติ
+        ต้องกด "เปิดลิงก์ Discord" ก่อน ปุ่มเข้าใช้งานจึงจะเปิดให้กด
       </div>
     </section>
 
@@ -290,22 +290,8 @@
       syncNativeVpnStatus();
     }
 
-    let countdownTimer = null;
     discordLink.addEventListener("click", () => {
-      if (countdownTimer) return;
-      let left = 5;
-      verifyBtn.textContent = `รอ ${left}s เพื่อปลดล็อก...`;
-      countdownTimer = setInterval(() => {
-        left -= 1;
-        if (left <= 0) {
-          clearInterval(countdownTimer);
-          countdownTimer = null;
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = "เข้าใช้งานแผง ZAYN X";
-        } else {
-          verifyBtn.textContent = `รอ ${left}s เพื่อปลดล็อก...`;
-        }
-      }, 1000);
+      verifyBtn.disabled = false;
     });
 
     verifyBtn.addEventListener("click", showPanel);
@@ -324,7 +310,6 @@
       panelView.classList.add("hidden");
       gateView.classList.remove("hidden");
       verifyBtn.disabled = true;
-      verifyBtn.textContent = "ยืนยันว่ากดเข้าแล้ว (รอ 5s)";
     });
 
     if (loadProfile().unlocked) {
