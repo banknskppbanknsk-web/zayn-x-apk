@@ -35,13 +35,40 @@
         var(--bg);
       background-size: 26px 26px, 26px 26px, 100% 100%, 100% 100%;
     }
-    .viewport {
+    .screen {
       width: 100%;
       height: 100dvh;
       display: flex;
+      flex-direction: column;
+      padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
+    }
+    .top {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px 12px;
+      border-bottom: 1px solid var(--cyan-dim);
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .hex { width: 12px; height: 12px; transform: rotate(45deg); background: var(--red); box-shadow: 0 0 14px var(--red); }
+    .hex.on { background: var(--ok); box-shadow: 0 0 14px var(--ok); }
+    .brand-name { font-size: 21px; font-weight: 900; letter-spacing: 3px; }
+    .tag {
+      font-size: 10px; letter-spacing: 1.4px; font-weight: 800; color: #ff9aa9;
+      padding: 5px 10px; border: 1px solid var(--line); background: rgba(255, 30, 66, 0.14);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .center-stage {
+      flex: 1;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
+      min-height: 0;
     }
     .wrap {
       width: 430px;
@@ -66,19 +93,6 @@
     .gate-enter:disabled { opacity: 0.42; }
     .gate-status { margin-top: 10px; font-size: 12px; color: var(--muted); min-height: 18px; }
 
-    .top {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 4px 2px 12px; border-bottom: 1px solid var(--cyan-dim); margin-bottom: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .hex { width: 12px; height: 12px; transform: rotate(45deg); background: var(--red); box-shadow: 0 0 14px var(--red); }
-    .hex.on { background: var(--ok); box-shadow: 0 0 14px var(--ok); }
-    .brand-name { font-size: 21px; font-weight: 900; letter-spacing: 3px; }
-    .tag {
-      font-size: 10px; letter-spacing: 1.4px; font-weight: 800; color: #ff9aa9;
-      padding: 5px 10px; border: 1px solid var(--line); background: rgba(255, 30, 66, 0.14);
-      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-    }
     .panel {
       position: relative; background: var(--surface); border: 1px solid var(--line);
       padding: 14px; margin-bottom: 11px;
@@ -140,74 +154,76 @@
   </style>
 </head>
 <body>
-  <div class="viewport">
-    <div class="wrap" id="wrapBox">
-      <section id="gateView" class="panel gate-panel">
-        <div class="gate-logo"><img src="./icon.png" alt="ZAYN X" onerror="this.style.display='none';" /></div>
-        <h1 class="gate-title">ZAYN X</h1>
-        <p class="gate-desc">กดเข้าร่วม Discord เพื่อยืนยันตัวตน พอกลับมาที่แอประบบจะเปิดหน้าเมนูให้อัตโนมัติ</p>
-        <a id="discordLink" class="gate-btn gate-discord" href="https://discord.gg/pBn2tQ7Jp" target="_blank" rel="noopener noreferrer">ไปที่ Discord เพื่อยืนยัน</a>
-        <button id="enterGateBtn" class="gate-btn gate-enter" type="button" disabled>ยืนยันแล้ว / เข้าใช้งาน</button>
-        <div id="gateStatus" class="gate-status mono">ต้องกด Discord ก่อนจึงจะปลดล็อกอัตโนมัติ</div>
-      </section>
+  <div class="screen">
+    <header class="top">
+      <div class="brand"><span class="hex" id="hex"></span><span class="brand-name">ZAYN X</span></div>
+      <span class="tag mono" id="modeTag">HUD V3</span>
+    </header>
 
-      <main id="hudView" class="hidden">
-        <div class="top">
-          <div class="brand"><span class="hex" id="hex"></span><span class="brand-name">ZAYN X</span></div>
-          <span class="tag mono" id="modeTag">HUD V3</span>
-        </div>
+    <div class="center-stage">
+      <div class="wrap" id="wrapBox">
+        <section id="gateView" class="panel gate-panel">
+          <div class="gate-logo"><img src="./icon.png" alt="ZAYN X" onerror="this.style.display='none';" /></div>
+          <h1 class="gate-title">ZAYN X</h1>
+          <p class="gate-desc">กดเข้าร่วม Discord เพื่อยืนยันตัวตน พอกลับมาที่แอประบบจะเปิดหน้าเมนูให้อัตโนมัติ</p>
+          <a id="discordLink" class="gate-btn gate-discord" href="https://discord.gg/pBn2tQ7Jp" target="_blank" rel="noopener noreferrer">ไปที่ Discord เพื่อยืนยัน</a>
+          <button id="enterGateBtn" class="gate-btn gate-enter" type="button" disabled>ยืนยันแล้ว / เข้าใช้งาน</button>
+          <div id="gateStatus" class="gate-status mono">ต้องกด Discord ก่อนจึงจะปลดล็อกอัตโนมัติ</div>
+        </section>
 
-        <div class="panel telemetry">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
-              <div class="sub" style="letter-spacing:2.2px;">SYSTEM TELEMETRY</div>
-              <div class="mono" style="font-size:10px;letter-spacing:1.4px;color:rgba(255,154,169,0.72);">UDP:53</div>
+        <main id="hudView" class="hidden">
+          <div class="panel telemetry">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+                <div class="sub" style="letter-spacing:2.2px;">SYSTEM TELEMETRY</div>
+                <div class="mono" style="font-size:10px;letter-spacing:1.4px;color:rgba(255,154,169,0.72);">UDP:53</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                <div class="state" id="stateTxt" style="letter-spacing:1.2px;">STANDBY</div>
+                <div class="mono" id="syncTxt" style="font-size:10px;color:var(--muted);letter-spacing:1px;">SYNC READY</div>
+              </div>
+              <div style="height:1px;background:rgba(255,255,255,0.06);margin-bottom:12px;"></div>
+              <div class="sub mono" style="display:flex;align-items:center;justify-content:space-between;letter-spacing:1.4px;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <i id="dnsLed" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff1e42;"></i>
+                  <span id="dnsMeta">DNS:OFF</span>
+                </span>
+                <span id="tgtMeta">TGT:FF</span>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-              <div class="state" id="stateTxt" style="letter-spacing:1.2px;">STANDBY</div>
-              <div class="mono" id="syncTxt" style="font-size:10px;color:var(--muted);letter-spacing:1px;">SYNC READY</div>
-            </div>
-            <div style="height:1px;background:rgba(255,255,255,0.06);margin-bottom:12px;"></div>
-            <div class="sub mono" style="display:flex;align-items:center;justify-content:space-between;letter-spacing:1.4px;">
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                <i id="dnsLed" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff1e42;"></i>
-                <span id="dnsMeta">DNS:OFF</span>
-              </span>
-              <span id="tgtMeta">TGT:FF</span>
+            <div class="ring-box">
+              <svg class="ring-svg" viewBox="0 0 88 88">
+                <circle class="ring-bg" cx="44" cy="44" r="36" />
+                <circle class="ring-fg" id="ringFg" cx="44" cy="44" r="36" />
+              </svg>
+              <div class="ring-label mono"><strong id="ringVal">1.4x</strong><small>DRAG</small></div>
             </div>
           </div>
-          <div class="ring-box">
-            <svg class="ring-svg" viewBox="0 0 88 88">
-              <circle class="ring-bg" cx="44" cy="44" r="36" />
-              <circle class="ring-fg" id="ringFg" cx="44" cy="44" r="36" />
-            </svg>
-            <div class="ring-label mono"><strong id="ringVal">1.4x</strong><small>DRAG</small></div>
+
+          <div class="grid-2">
+            <button class="sw" id="dnsBtn" type="button" onclick="toggleDns()"><small>DNS ROUTING</small><strong id="dnsVal">OFFLINE</strong></button>
+            <button class="sw" id="scrBtn" type="button" onclick="toggleScr()"><small>KEEP AWAKE</small><strong id="scrVal">OFF</strong></button>
           </div>
-        </div>
 
-        <div class="grid-2">
-          <button class="sw" id="dnsBtn" type="button" onclick="toggleDns()"><small>DNS ROUTING</small><strong id="dnsVal">OFFLINE</strong></button>
-          <button class="sw" id="scrBtn" type="button" onclick="toggleScr()"><small>KEEP AWAKE</small><strong id="scrVal">OFF</strong></button>
-        </div>
-
-        <div class="panel">
-          <div class="slider-top">
-            <span class="sub">ความเร็วในการลากขึ้น</span>
-            <strong class="mono" id="spdTxt">1.4x</strong>
+          <div class="panel">
+            <div class="slider-top">
+              <span class="sub">ความเร็วในการลากขึ้น</span>
+              <strong class="mono" id="spdTxt">1.4x</strong>
+            </div>
+            <input id="spdInput" type="range" min="100" max="200" step="5" value="140" oninput="setSpd(this.value)" />
+            <button class="aim" id="aimBtn" type="button" onclick="runAimCore()">AIM CORE</button>
           </div>
-          <input id="spdInput" type="range" min="100" max="200" step="5" value="140" oninput="setSpd(this.value)" />
-          <button class="aim" id="aimBtn" type="button" onclick="runAimCore()">AIM CORE</button>
-        </div>
 
-        <div class="games">
-          <button id="ffBtn" class="active" type="button" onclick="setGame('FF')">FREE FIRE</button>
-          <button id="maxBtn" type="button" onclick="setGame('MAX')">FREE FIRE MAX</button>
-        </div>
+          <div class="games">
+            <button id="ffBtn" class="active" type="button" onclick="setGame('FF')">FREE FIRE</button>
+            <button id="maxBtn" type="button" onclick="setGame('MAX')">FREE FIRE MAX</button>
+          </div>
 
-        <button class="launch" id="launchBtn" type="button" onclick="launch()">SYNC &amp; LAUNCH FREE FIRE</button>
-        <div class="hud-toast mono" id="toast">TACTICAL HUD V3 • CHECKING BRIDGE...</div>
-        <div class="sub-actions mono"><button type="button" onclick="relockGate()">ล็อกใหม่</button></div>
-      </main>
+          <button class="launch" id="launchBtn" type="button" onclick="launch()">SYNC &amp; LAUNCH FREE FIRE</button>
+          <div class="hud-toast mono" id="toast">TACTICAL HUD V3 • CHECKING BRIDGE...</div>
+          <div class="sub-actions mono"><button type="button" onclick="relockGate()">ล็อกใหม่</button></div>
+        </main>
+      </div>
     </div>
   </div>
 
@@ -221,21 +237,47 @@
 
     const notify = (m) => { toast.textContent = m; };
     const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
-    const hasBridge = () => Boolean(window.ZaynVpn && typeof window.ZaynVpn.toggleVpn === "function");
+
+    function getBridge() {
+      return window.ZaynVpn || window.AndroidBridge || window.Capacitor?.Plugins?.ZaynVpn || null;
+    }
+
+    function callToggleVpn() {
+      const b = getBridge();
+      if (b && typeof b.toggleVpn === "function") return b.toggleVpn(), true;
+      if (b && typeof b.toggle === "function") return b.toggle(), true;
+      return false;
+    }
+
+    function callLaunchPkg(pkg) {
+      const b = getBridge();
+      if (b && typeof b.launchPackage === "function") return Boolean(b.launchPackage(pkg));
+      if (b && typeof b.openApp === "function") return Boolean(b.openApp(pkg));
+      return false;
+    }
+
+    function callKeepAwake(enabled) {
+      const b = getBridge();
+      if (b && typeof b.setKeepAwake === "function") {
+        try { b.setKeepAwake(Boolean(enabled)); } catch {}
+      }
+    }
 
     function fitScreen() {
       const box = document.getElementById("wrapBox");
-      if (!box) return;
-      const availW = window.innerWidth - 28;
-      const availH = window.innerHeight - 36;
-      const rectH = box.scrollHeight || 640;
+      const stage = document.querySelector(".center-stage");
+      if (!box || !stage) return;
+      const availW = stage.clientWidth - 8;
+      const availH = stage.clientHeight - 8;
+      const rectH = box.scrollHeight || 620;
       const scale = Math.min(1, availW / 430, availH / rectH);
-      document.documentElement.style.setProperty("--ui-scale", Math.max(0.72, scale).toFixed(3));
+      document.documentElement.style.setProperty("--ui-scale", Math.max(0.7, scale).toFixed(3));
     }
 
     function syncNativeVpnStatus() {
-      if (window.ZaynVpn && typeof window.ZaynVpn.getStatus === "function") {
-        const st = window.ZaynVpn.getStatus();
+      const b = getBridge();
+      if (b && typeof b.getStatus === "function") {
+        const st = b.getStatus();
         cfg.dns = st === "connected" || st === true;
         save();
       }
@@ -282,9 +324,8 @@
     function relockGate() { pendingDiscord = false; cfg.verified = false; save(); render(); notify("GATE LOCKED"); }
 
     function toggleDns() {
-      if (hasBridge()) {
+      if (callToggleVpn()) {
         notify("VPN: กำลังขอสิทธิ์/สลับสถานะ...");
-        window.ZaynVpn.toggleVpn();
       } else {
         notify("ไม่พบ Native VPN Bridge (เช็ก MainActivity.kt)");
       }
@@ -292,9 +333,7 @@
 
     async function toggleScr() {
       cfg.scr = !cfg.scr; save();
-      if (window.ZaynVpn && typeof window.ZaynVpn.setKeepAwake === "function") {
-        try { window.ZaynVpn.setKeepAwake(cfg.scr); } catch {}
-      }
+      callKeepAwake(cfg.scr);
       if ("wakeLock" in navigator) {
         try {
           if (cfg.scr && !wakeSentinel) wakeSentinel = await navigator.wakeLock.request("screen");
@@ -312,9 +351,10 @@
     function launch() {
       save();
       const pkg = cfg.game === "MAX" ? "com.dts.freefiremax" : "com.dts.freefireth";
-      if (window.ZaynVpn && typeof window.ZaynVpn.launchPackage === "function") {
-        const ok = window.ZaynVpn.launchPackage(pkg);
-        notify(ok ? `OPENING ${games[cfg.game].toUpperCase()}` : `ไม่พบเกม ${games[cfg.game]} ในเครื่อง`);
+      if (callLaunchPkg(pkg)) {
+        notify(`OPENING ${games[cfg.game].toUpperCase()}`);
+      } else if (getBridge()) {
+        notify(`ไม่พบเกม ${games[cfg.game]} ในเครื่อง`);
       } else {
         notify("ไม่พบ launchPackage Bridge (เช็ก MainActivity.kt)");
       }
@@ -330,7 +370,7 @@
     window.addEventListener("resize", fitScreen);
     syncNativeVpnStatus();
     render();
-    notify(hasBridge() ? "NATIVE BRIDGE READY" : "BRIDGE MISSING — REBUILD APK");
+    notify(getBridge() ? "NATIVE BRIDGE READY" : "BRIDGE MISSING — CHECK BUILD-APK.YML");
   </script>
 </body>
 </html>
