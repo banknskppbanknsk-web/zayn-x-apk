@@ -56,12 +56,18 @@ jobs:
           PKG_DIR="cap-android/android/app/src/main/java/com/zaynx/app"
           mkdir -p "$PKG_DIR"
           if [ -f "android/app/src/main/java/com/zaynx/app/MainActivity.kt" ]; then
-            cp android/app/src/main/java/com/zaynx/app/MainActivity.kt "$PKG_DIR/MainActivity.kt"
+            cp -f android/app/src/main/java/com/zaynx/app/MainActivity.kt "$PKG_DIR/MainActivity.kt"
+            echo "Copied MainActivity.kt"
+          else
+            echo "WARNING: MainActivity.kt not found in repo"
           fi
           if [ -f "android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt" ]; then
-            cp android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt "$PKG_DIR/ZaynVpnService.kt"
+            cp -f android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt "$PKG_DIR/ZaynVpnService.kt"
+            echo "Copied ZaynVpnService.kt"
+          else
+            echo "WARNING: ZaynVpnService.kt not found in repo"
           fi
-          python3 -c 'from pathlib import Path; p=Path("cap-android/android/app/src/main/AndroidManifest.xml"); t=p.read_text(encoding="utf-8"); b="\n        <service android:name=\".ZaynVpnService\" android:permission=\"android.permission.BIND_VPN_SERVICE\" android:exported=\"false\"><intent-filter><action android:name=\"android.net.VpnService\" /></intent-filter></service>\n"; p.write_text(t.replace("</application>", b+"    </application>", 1), encoding="utf-8") if "ZaynVpnService" not in t else None'
+          python3 -c 'from pathlib import Path; p=Path("cap-android/android/app/src/main/AndroidManifest.xml"); t=p.read_text(encoding="utf-8"); svc="\n        <service android:name=\".ZaynVpnService\" android:permission=\"android.permission.BIND_VPN_SERVICE\" android:exported=\"false\"><intent-filter><action android:name=\"android.net.VpnService\" /></intent-filter></service>\n"; q="\n    <queries><package android:name=\"com.dts.freefireth\"/><package android:name=\"com.dts.freefiremax\"/></queries>\n"; t=t.replace("</application>", svc+"    </application>", 1) if "ZaynVpnService" not in t else t; t=t.replace("</manifest>", q+"</manifest>", 1) if "com.dts.freefireth" not in t else t; p.write_text(t, encoding="utf-8")'
 
       - name: Apply launcher icons if script exists
         run: |
