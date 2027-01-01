@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZAYN X</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #141418;
+      --line: #27272a;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.16);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #2a090d 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+    .wrap { width: 100%; max-width: 440px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+    .hero { text-align: center; margin-bottom: 18px; }
+    .ring {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      padding: 4px;
+      background: conic-gradient(var(--accent), #7f1d1d, var(--accent));
+      display: grid;
+      place-items: center;
+    }
+    .ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 999px;
+      background: #09090b;
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.06em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-discord { background: #5865f2; color: #fff; margin-top: 12px; }
+    .btn-unlock { background: var(--accent); color: #fff; margin-top: 10px; }
+    .btn-unlock:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      margin-top: 12px;
+      font-size: 13px;
+      padding: 10px;
+    }
+    .note {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #fecaca;
+    }
+    .hidden { display: none; }
+    .row {
+      background: #0d0d10;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-top: 12px;
+    }
+    .row-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+    .val { color: #f87171; font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+    .preview-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #09090b;
+      border: 1px dashed #3f3f46;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- หน้าล็อก: ต้องกดลิงก์ Discord ก่อน -->
+    <section id="gateView" class="card">
+      <div class="hero">
+        <div class="ring">
+          <img src="./icon.png" alt="ZAYN X" onerror="this.style.display='none';" />
+        </div>
+        <h1>ZAYN X</h1>
+        <p class="sub">กดเข้า Discord เพื่อปลดล็อกแผงตั้งค่า</p>
+      </div>
+
+      <a id="discordLink" class="btn btn-discord" href="https://discord.gg/YOUR_INVITE" target="_blank" rel="noopener noreferrer">
+        เปิดลิงก์ Discord
+      </a>
+
+      <button id="verifyBtn" class="btn btn-unlock" type="button" disabled>
+        ยืนยันว่ากดเข้าแล้ว (รอ 5s)
+      </button>
+
+      <div class="note">
+        แตะ "เปิดลิงก์ Discord" ก่อน ระบบจะนับถอยหลังให้ปลดล็อกเข้าหน้าปรับค่าอัตโนมัติ
+      </div>
+    </section>
+
+    <!-- หน้าหลัก: ปรับค่าได้จริง + บันทึกลงเครื่อง -->
+    <section id="panelView" class="card hidden">
+      <div class="hero">
+        <div class="ring">
+          <img src="./icon.png" alt="ZAYN X" onerror="this.style.display='none';" />
+        </div>
+        <h1>ZAYN X</h1>
+        <p class="sub">โหมดปรับค่าพร้อมใช้งาน (บันทึกลงเครื่องอัตโนมัติ)</p>
+      </div>
+
+      <div class="status">
+        <span>สถานะ: ปลดล็อกแล้ว</span>
+        <span id="saveState">บันทึกแล้ว</span>
+      </div>
+
+      <div class="row">
+        <div class="row-top">
+          <span>DMS (Deadzone / Aim Assist)</span>
+          <span class="val" id="dmsVal">50</span>
+        </div>
+        <input id="dmsRange" type="range" min="0" max="100" step="1" value="50" />
+      </div>
+
+      <div class="row">
+        <div class="row-top">
+          <span>Sensitivity (ความไว)</span>
+          <span class="val" id="sensVal">1.25</span>
+        </div>
+        <input id="sensRange" type="range" min="0.2" max="3.0" step="0.05" value="1.25" />
+      </div>
+
+      <div class="row">
+        <div class="row-top">
+          <span>Touch Smoothing</span>
+          <span class="val" id="smoothVal">4</span>
+        </div>
+        <input id="smoothRange" type="range" min="0" max="10" step="1" value="4" />
+      </div>
+
+      <div class="preview-box" id="profileBox"></div>
+
+      <button id="resetBtn" class="btn btn-ghost" type="button">รีเซ็ตค่าเริ่มต้น / ล็อกใหม่</button>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "zayn_x_profile_v1";
+    const gateView = document.getElementById("gateView");
+    const panelView = document.getElementById("panelView");
+    const discordLink = document.getElementById("discordLink");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const saveState = document.getElementById("saveState");
+    const profileBox = document.getElementById("profileBox");
+
+    const controls = {
+      dms: { input: document.getElementById("dmsRange"), label: document.getElementById("dmsVal"), def: 50 },
+      sens: { input: document.getElementById("sensRange"), label: document.getElementById("sensVal"), def: 1.25 },
+      smooth: { input: document.getElementById("smoothRange"), label: document.getElementById("smoothVal"), def: 4 },
+    };
+
+    function loadProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProfile(extra = {}) {
+      const data = {
+        unlocked: extra.unlocked ?? Boolean(loadProfile().unlocked),
+        dms: Number(controls.dms.input.value),
+        sens: Number(controls.sens.input.value),
+        smooth: Number(controls.smooth.input.value),
+        updatedAt: new Date().toLocaleTimeString("th-TH"),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderControls(data);
+      saveState.textContent = "บันทึกแล้ว " + data.updatedAt;
+    }
+
+    function renderControls(data) {
+      controls.dms.input.value = data.dms ?? controls.dms.def;
+      controls.sens.input.value = data.sens ?? controls.sens.def;
+      controls.smooth.input.value = data.smooth ?? controls.smooth.def;
+
+      controls.dms.label.textContent = String(controls.dms.input.value);
+      controls.sens.label.textContent = Number(controls.sens.input.value).toFixed(2);
+      controls.smooth.label.textContent = String(controls.smooth.input.value);
+
+      profileBox.textContent =
+        "โปรไฟล์ปัจจุบัน\n" +
+        "• DMS: " + controls.dms.input.value + "\n" +
+        "• Sensitivity: " + Number(controls.sens.input.value).toFixed(2) + "\n" +
+        "• Smoothing: " + controls.smooth.input.value;
+    }
+
+    function showPanel() {
+      gateView.classList.add("hidden");
+      panelView.classList.remove("hidden");
+      const saved = loadProfile();
+      renderControls({
+        dms: saved.dms ?? controls.dms.def,
+        sens: saved.sens ?? controls.sens.def,
+        smooth: saved.smooth ?? controls.smooth.def,
+      });
+      saveProfile({ unlocked: true });
+    }
+
+    let countdownTimer = null;
+    discordLink.addEventListener("click", () => {
+      if (countdownTimer) return;
+      let left = 5;
+      verifyBtn.textContent = `รอ ${left}s เพื่อปลดล็อก...`;
+      countdownTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = "เข้าใช้งานแผง ZAYN X";
+        } else {
+          verifyBtn.textContent = `รอ ${left}s เพื่อปลดล็อก...`;
+        }
+      }, 1000);
+    });
+
+    verifyBtn.addEventListener("click", showPanel);
+
+    Object.values(controls).forEach(({ input }) => {
+      input.addEventListener("input", () => saveProfile());
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderControls({
+        dms: controls.dms.def,
+        sens: controls.sens.def,
+        smooth: controls.smooth.def,
+      });
+      panelView.classList.add("hidden");
+      gateView.classList.remove("hidden");
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "ยืนยันว่ากดเข้าแล้ว (รอ 5s)";
+    });
+
+    if (loadProfile().unlocked) {
+      showPanel();
+    } else {
+      renderControls({
+        dms: controls.dms.def,
+        sens: controls.sens.def,
+        smooth: controls.smooth.def,
+      });
+    }
+  </script>
+</body>
+</html>
