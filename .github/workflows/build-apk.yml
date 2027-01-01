@@ -44,28 +44,6 @@ jobs:
           if [ -d "www" ]; then
             cp -r www/. cap-android/www/
           fi
-          if [ ! -f "cap-android/www/index.html" ]; then
-            cat <<'EOF' > cap-android/www/index.html
-          <!doctype html>
-          <html lang="th">
-          <head>
-            <meta charset="utf-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>ZAYN X</title>
-            <style>
-              body { margin: 0; background: #09090b; color: #f4f4f5; font-family: sans-serif; display: grid; place-items: center; min-height: 100vh; }
-              .box { text-align: center; padding: 24px; border: 1px solid #ef4444; border-radius: 14px; }
-            </style>
-          </head>
-          <body>
-            <div class="box">
-              <h2>ZAYN X</h2>
-              <p>Base build ready</p>
-            </div>
-          </body>
-          </html>
-          EOF
-          fi
 
       - name: Install dependencies & add Android
         working-directory: cap-android
@@ -73,13 +51,34 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
 
-      - name: Restore MainActivity.kt only
+      - name: Restore native Kotlin files & register VpnService
         run: |
+          PKG_DIR="cap-android/android/app/src/main/java/com/zaynx/app"
+          mkdir -p "$PKG_DIR"
           if [ -f "android/app/src/main/java/com/zaynx/app/MainActivity.kt" ]; then
-            mkdir -p cap-android/android/app/src/main/java/com/zaynx/app
-            cp android/app/src/main/java/com/zaynx/app/MainActivity.kt \
-               cap-android/android/app/src/main/java/com/zaynx/app/MainActivity.kt
+            cp android/app/src/main/java/com/zaynx/app/MainActivity.kt "$PKG_DIR/MainActivity.kt"
           fi
+          if [ -f "android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt" ]; then
+            cp android/app/src/main/java/com/zaynx/app/ZaynVpnService.kt "$PKG_DIR/ZaynVpnService.kt"
+          fi
+
+          MANIFEST="cap-android/android/app/src/main/AndroidManifest.xml"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("cap-android/android/app/src/main/AndroidManifest.xml")
+          text = p.read_text(encoding="utf-8")
+          service_block = """        <service
+            android:name=".ZaynVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>"""
+          if "ZaynVpnService" not in text:
+              text = text.replace("</application>", service_block + "\n    </application>", 1)
+              p.write_text(text, encoding="utf-8")
+          PY
 
       - name: Apply launcher icons if script exists
         run: |
@@ -88,8 +87,6 @@ jobs:
             ZAYN_RES_DIR="cap-android/android/app/src/main/res" \
             ZAYN_ASSETS_DIR="cap-android/android/app/src/main/assets/public" \
             python3 scripts/make_icons.py
-          else
-            echo "scripts/make_icons.py not found, skipping custom icon step"
           fi
 
       - name: Sync web assets
